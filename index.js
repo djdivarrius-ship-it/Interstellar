@@ -17,15 +17,13 @@ console.log(chalk.yellow("🚀 Starting server..."));
 const __dirname = process.cwd();
 const server = http.createServer();
 const app = express();
-const bareServer = createBareServer("/ov/");
+const bareServer = createBareServer("/ca/");
 const PORT = process.env.PORT || 8080;
 const cache = new Map();
 const CACHE_TTL = 30 * 24 * 60 * 60 * 1000; // Cache for 30 Days
 
 if (config.challenge !== false) {
-  console.log(
-    chalk.green("🔒 Password protection is enabled! Listing logins below"),
-  );
+  console.log(chalk.green("🔒 Password protection is enabled! Listing logins below"));
   // biome-ignore lint/complexity/noForEach:
   Object.entries(config.users).forEach(([username, password]) => {
     console.log(chalk.blue(`Username: ${username}, Password: ${password}`));
@@ -71,9 +69,7 @@ app.get("/e/*", async (req, res, next) => {
     const data = Buffer.from(await asset.arrayBuffer());
     const ext = path.extname(reqTarget);
     const no = [".unityweb"];
-    const contentType = no.includes(ext)
-      ? "application/octet-stream"
-      : mime.getType(ext);
+    const contentType = no.includes(ext) ? "application/octet-stream" : mime.getType(ext);
 
     cache.set(req.path, { data, contentType, timestamp: Date.now() });
     res.writeHead(200, { "Content-Type": contentType });
@@ -94,44 +90,16 @@ app.use(express.urlencoded({ extended: true }));
   setupMasqr(app);
 } */
 
-const blocked = Object.keys(config.blocked);
-
-app.get("/assets/js/main.js", (req, res) => {
-  const hostname = req.hostname;
-  const main = path.join(__dirname, "static/assets/js/main.js");
-
-  try {
-    if (blocked.includes(hostname)) {
-      fs.readFile(main, "utf8", (err, data) => {
-        if (err) {
-          console.error("Error reading the file:", err);
-          return res.status(500).send("Something went wrong.");
-        }
-        const script = data.split("\n").slice(8).join("\n");
-        // console.log(`Rewriting for hostname: ${hostname}`);
-        res.type("application/javascript").send(script);
-      });
-    } else {
-      res.sendFile(main);
-    }
-  } catch (error) {
-    console.error("There was an error processing the script:", error);
-    res.status(500).send("Something went wrong.");
-  }
-});
-
 app.use(express.static(path.join(__dirname, "static")));
-app.use("/ov", cors({ origin: true }));
+app.use("/ca", cors({ origin: true }));
 
 const routes = [
-  { path: "/as", file: "apps.html" },
-  { path: "/gm", file: "games.html" },
-  { path: "/st", file: "settings.html" },
-  { path: "/ta", file: "tabs.html" },
-  { path: "/ts", file: "tools.html" },
+  { path: "/b", file: "apps.html" },
+  { path: "/a", file: "games.html" },
+  { path: "/play.html", file: "games.html" },
+  { path: "/c", file: "settings.html" },
+  { path: "/d", file: "tabs.html" },
   { path: "/", file: "index.html" },
-  { path: "/tos", file: "tos.html" },
-  { path: "/privacy", file: "privacy.html" },
 ];
 
 // biome-ignore lint/complexity/noForEach:
